@@ -121,8 +121,10 @@
       "flink_destination": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlMapTypeNameSpec.java",
       "status": "copied new override",
       "upstream_sha256": "35a5836e7227419505e831657fd6306fd3b0f41e38c324e01acd98ceb3695ab1",
-      "flink_sha256": "08b6722c24b5d45b4d5f5139555d5d2517d6198781af03f8258d96d62a9c82ee",
-      "initial_backport_sha256": "6c82d2e4cec5abbd9d9868df0723162ac2f63d151d1dfbaa35048bcd46a16c7a"
+      "flink_sha256": "15e51718cf794f168ca2367007900537e38a82ab41730208b388ac83e912e231",
+      "initial_backport_sha256": "6c82d2e4cec5abbd9d9868df0723162ac2f63d151d1dfbaa35048bcd46a16c7a",
+      "pre_independence_flink_sha256": "08b6722c24b5d45b4d5f5139555d5d2517d6198781af03f8258d96d62a9c82ee",
+      "independent_experiment_source_sha256": "f4e10a313581f66aeab581a950a43dc9ae973ecb239f2fea302df146562c8e4f"
     },
     {
       "calcite_source": "core/src/main/java/org/apache/calcite/sql/SqlSpatialTypeOperatorTable.java",
@@ -209,8 +211,10 @@
       "flink_destination": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/SqlTypeUtil.java",
       "status": "merged after formatting normalization",
       "upstream_sha256": "eacbfe181dc55f5f3195295fe633ec649fd388774c5ce9b9d5068335e6091dbf",
-      "flink_sha256": "f0e46fe938b76bb5a1986e873e7fe585300b95eed9805f0e76b4ba19026471f9",
-      "initial_backport_sha256": "a0d18bcd49d878032ce77ab272c7accc96e6c61d885d71da5988fe298e4880a7"
+      "flink_sha256": "804a43562663921f51beb4831f698bdcdf2f1cf25702c147fd01ea81803f0a65",
+      "initial_backport_sha256": "a0d18bcd49d878032ce77ab272c7accc96e6c61d885d71da5988fe298e4880a7",
+      "pre_independence_flink_sha256": "f0e46fe938b76bb5a1986e873e7fe585300b95eed9805f0e76b4ba19026471f9",
+      "independent_experiment_source_sha256": "3483fe74f07595780814401a8442630bb81d9d65ec2da2ff0bc859f07ef3bac6"
     },
     {
       "calcite_source": "core/src/main/java/org/apache/calcite/sql/validate/SetopNamespace.java",
@@ -327,5 +331,19 @@
       "initial_backport_sha256": "ac5f271812989c2747db76f5565002dd0037dabd6b51b84c2c86c43d567f0783",
       "retirement_reason": "Generic ROW change removed; the existing Flink override is restored to the PR target version."
     }
-  ]
+  ],
+  "independent_calcite_experiment": {
+    "date": "2026-12-02",
+    "calcite_branch": "feature/calcite-geography-independent",
+    "calcite_experiment_commit": "4e65a2f2e57aff0086673d431b98b2761490e32a",
+    "calcite_main_base": "d6c81d757a8fcec3ea4ac4e0b51e437ee6ae1683",
+    "flink_branch": "feature/calcite-geography-independent-validation",
+    "flink_base": "0d40b791f41d9c820a79473672443d4be4ff3ec2",
+    "adapted_files": [
+      "core/src/main/java/org/apache/calcite/sql/SqlMapTypeNameSpec.java",
+      "core/src/main/java/org/apache/calcite/sql/type/SqlTypeUtil.java"
+    ],
+    "scope": "Remove generic MAP prerequisite constructor/rendering changes from two existing overrides. Preserve geography hash-key checks. MAP SQL-text round trips deferred; other overrides retain their original provenance.",
+    "hash_normalization": "UTF-8 file bytes with CRLF normalized to LF"
+  }
 }
