@@ -80,7 +80,7 @@ under the License.
 
 	<properties>
 		<!-- GEOGRAPHY backports use copied planner classes; keep the released dependency. -->
-		<calcite.version>1.41.0</calcite.version>
+		<calcite.version>1.43.0-geography-587769bce-SNAPSHOT</calcite.version>
 		<janino.version>3.1.12</janino.version>
 		<guava.version>33.4.0-jre</guava.version>
 		<quartz.version>2.5.2</quartz.version>

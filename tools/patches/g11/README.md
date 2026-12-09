@@ -18,6 +18,11 @@ limitations under the License.
 
 # G11 native geography cross-engine verification
 
+The merged-Calcite integration branch is documented separately in
+[merged Calcite verification](../merged-calcite/README.md). The inventories and
+results below describe the historical backport; they are not a cloud rerun
+against the merged dependency.
+
 For the current Calcite review follow-up and new snapshot, see the
 [25 November verification](review-20261125/README.md). The results below are the
 historical 24 November run. Its original inventory is preserved at

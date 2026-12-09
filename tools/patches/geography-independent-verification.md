@@ -19,6 +19,10 @@ under the License.
 
 # Independent Calcite GEOGRAPHY verification
 
+For the later integration of merged Calcite, see
+[merged Calcite verification](merged-calcite/README.md). This report preserves
+the earlier backport results.
+
 Date: 2026-12-02. Branch: `feature/calcite-geography-independent-validation`.
 Base: `0d40b791f41d9c820a79473672443d4be4ff3ec2`.
 
