@@ -1,0 +1,206 @@
+{
+  "_license": "Licensed to the Apache Software Foundation (ASF) under one\nor more contributor license agreements. See the NOTICE file\ndistributed with this work for additional information\nregarding copyright ownership. The ASF licenses this file\nto you under the Apache License, Version 2.0 (the\n\"License\"); you may not use this file except in compliance\nwith the License. You may obtain a copy of the License at\nhttp://www.apache.org/licenses/LICENSE-2.0\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.",
+  "calcite_pr": "https://github.com/apache/calcite/pull/5427",
+  "calcite_commit": "587769bce235521c0d60578a23b360d579087d37",
+  "calcite_version": "1.43.0-geography-587769bce-SNAPSHOT",
+  "flink_branch": "feature/calcite-geography-flink-validation",
+  "flink_base": "cd15d5d520dd72bc3e515fdc78b8fcc4cace82ef",
+  "artifact_source": "Unmodified merged Calcite source, version property only; locally published, not an official release.",
+  "historical_inventory": "../g11/calcite-copy-inventory.json",
+  "historical_inventory_status": "Historical Calcite 1.41 backport evidence; not the active source inventory on this branch.",
+  "retired_overrides": [
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/adapter/enumerable/EnumUtils.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableAsofJoin.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableHashJoin.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableMergeJoin.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableTableScan.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/adapter/enumerable/RexToLixTranslator.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/interpreter/TableScanNode.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/jdbc/JavaTypeFactoryImpl.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/externalize/RelJson.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/rel2sql/SqlImplementor.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/type/RelDataTypeImpl.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/runtime/CalciteResource.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlMapTypeNameSpec.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlSpatialTypeOperatorTable.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlUtil.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlWindow.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/fun/SqlInOperator.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/fun/SqlLibraryOperators.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/fun/SqlQuantifyOperator.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/SqlTypeFamily.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/SqlTypeName.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SetopNamespace.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SqlConformance.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SqlConformanceEnum.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SqlDelegatingConformance.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SqlValidatorUtil.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/implicit/AbstractTypeCoercion.java",
+    "flink-table/flink-table-planner/src/main/resources/org/apache/calcite/runtime/CalciteResource.properties",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/runtime/GeographyValue.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/schema/GeographyTable.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rex/RexLiteral.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/runtime/SqlFunctions.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/util/BuiltInMethod.java",
+    "flink-table/flink-table-planner/src/main/java/org/apache/calcite/util/UuidValue.java"
+  ],
+  "remaining_overrides": [
+    {
+      "path": "flink-table/flink-sql-parser/src/main/java/org/apache/calcite/sql/fun/SqlItemOperator.java",
+      "sha256": "f556b10e4c79fa91a071f29e5e1cdd84b8c8240a5eb02e2967dca0ff6c314501"
+    },
+    {
+      "path": "flink-table/flink-sql-parser/src/main/java/org/apache/calcite/sql/SqlExplicitModelCall.java",
+      "sha256": "3afc67007ec6198926bd27d0c70398361bb0b68c677158257258140d5da60037"
+    },
+    {
+      "path": "flink-table/flink-sql-parser/src/main/java/org/apache/calcite/sql/SqlExplicitModelOperator.java",
+      "sha256": "dc28abf94909eb88eaea0f76b3041a3b6bbbc74146fa07cda1ff5e9be4eff492"
+    },
+    {
+      "path": "flink-table/flink-sql-parser/src/main/java/org/apache/calcite/sql/SqlMapTypeNameSpec.java",
+      "sha256": "e40c6b2ea50b3ee9e4eada4dbdee1a5010cb58915ec4ef6b20558b42a6565043"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/jdbc/CalciteSchemaBuilder.java",
+      "sha256": "47308b2aeae56a012e8d01f12eea4242553bfb2f52943d5d0147c9c515112fcc"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/jdbc/SimpleCalciteSchema.java",
+      "sha256": "73f8ae2ce22719e4dfe8bbc12e68d12697fcc119c9750038eaf7e6fc7b1cab5f"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/core/Join.java",
+      "sha256": "1b5fa8b9f78ebe44be47e67be0583297d5f3c3e62d423edb05d24164ce841ca7"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/logical/LogicalTableScan.java",
+      "sha256": "5a1151e362b09092ea8c4a6b4ffdde472665e59d4c6af5dac9fa520c5dc36d0a"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/rules/AggregateReduceFunctionsRule.java",
+      "sha256": "9fd3f7540b2b37cc4d3a53ddb56696730d492ac085e7352434b12f776bbdf914"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/rules/MultiJoin.java",
+      "sha256": "b9e8494b796aa341c6ea908edc9bf400a9092822ac2ffe5d5b1540a3a9391d58"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/rules/ProjectSetOpTransposeRule.java",
+      "sha256": "e944166ed6a8e70474ac4c984c7241a0d24b20d3ade48ba1a64d4cada6297bd8"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/rules/SubQueryRemoveRule.java",
+      "sha256": "4fde9a4a64eaaeed0f7fe18952879e01fa08d7aa1a852205ff23502122cb7f3d"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rel/type/RelDataTypeFactoryImpl.java",
+      "sha256": "8857529c64885177bfa84c1974d55f32839a91495080bbf3b0a740c571d73f60"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rex/RexBuilder.java",
+      "sha256": "d0429e93610acca9738004b040314daa38801091fb8cfad8972db631b3dcbf8e"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rex/RexSimplify.java",
+      "sha256": "802387391e35f73e93f0904ed69e7bf8f33ea9d9d2367871b2780165a33afea7"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/rex/RexUtil.java",
+      "sha256": "dc3974f86170dbbe8a5e93104c2a27e453a1ce2c8283c0a038758347775eeb75"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/fun/SqlCastFunction.java",
+      "sha256": "879f032681317a043b952219f2364d44521b98fb13cc3e3b83d28c14d4b731d9"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/fun/SqlCoalesceFunction.java",
+      "sha256": "036967841cc2c7d87045e1dee41efa8794d2c3774083ad624e99584c709e303e"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/fun/SqlMapValueConstructor.java",
+      "sha256": "1323415016a929f9007c9648ebc7f4bd835e1735933917ad627d612f1f2d6523"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/fun/SqlRowOperator.java",
+      "sha256": "a70a6cfb68eab7064347a81dc828266767e148e6aa8120c4de89e5e0e3559b8f"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlGroupedWindowFunction.java",
+      "sha256": "2e600bad2223f7c2f426da0c63b31cf41322f48fcfd3ae16b858c237f1c8f49a"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlIntervalQualifier.java",
+      "sha256": "13c9daeafdedbed6122cc225f11c940825c4d3e1637d17447a4a4530b4b8e61e"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlModelCall.java",
+      "sha256": "f312d6acbb8c4b9ce79dfa718bc433eb06de191268b7becf95e1c0109f9cc208"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/SqlSetSemanticsTableOperator.java",
+      "sha256": "0622f09549f636c94428066f8164b8b0630a98c2a94ec4b6dc8926c79ee25bf1"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/BasicSqlType.java",
+      "sha256": "91b2a80e0200164b0c0a967121f0214a98dd78b1b01d70fcb3377f85034a53b4"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/FlinkSqlTypeMappingRule.java",
+      "sha256": "be7dd162d6edf6c749d2494ef568a0c63585d0c8c082458923a16705e6947a2c"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/SqlTypeAssignmentRule.java",
+      "sha256": "9fd988806b3fadb5b01d91ed9394983769ed7eedd1a71cfc68dd171462aa9207"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/SqlTypeFactoryImpl.java",
+      "sha256": "3ea18c1caf87d19bfcf488a8c50101905413da72ce755a857df12483e7813bb2"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/type/SqlTypeUtil.java",
+      "sha256": "2ee51213b544972864354c597c7fa04c2929240c9ed08f2608308a5c0cba2be5"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/ExtraCalciteResource.java",
+      "sha256": "b10414dc8018b51b43fef1cd9a3ef9a96c37cb5a24226922442a6a902df8390b"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/IdentifierSnapshotNamespace.java",
+      "sha256": "5c2a9a020a4195691697705b27d3d0763e8c27689a4604269d46eb03f68d411b"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/ProcedureNamespace.java",
+      "sha256": "6d3bd74cf5744a9169cca0b368602e8497ce76c09097ef13af1e61acd12bdda9"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SnapshotScope.java",
+      "sha256": "a60233df9d3acb725a01c88c8b1489923434bb79252f1bf7e657941618cbfeb8"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SqlValidatorImpl.java",
+      "sha256": "32b47dcaa539c6bf37463c75c830366fc4b93931d7c6626978a775c1343789dc"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql/validate/SqlValidatorWithSnapshot.java",
+      "sha256": "531674d4468142f5978ddd5b4d45f82f31f5776fd2ea17ddb77cca0b174cdb8b"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql2rel/AggConverter.java",
+      "sha256": "c6f946228696da02d298388dee80ab99c83cc7a88d4ab253e1de4a57737a773e"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql2rel/AuxiliaryConverter.java",
+      "sha256": "74ebe53b163d4a46eab9927206511e3f2be9c3cb3cd05b897140fbab986a3bde"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql2rel/RelDecorrelator.java",
+      "sha256": "df6611f2f688dd7c1fa3b0ac4092f129dca87e4df4deb5575729d0cc190567a3"
+    },
+    {
+      "path": "flink-table/flink-table-planner/src/main/java/org/apache/calcite/sql2rel/SqlToRelConverter.java",
+      "sha256": "d858259d44d2db896bc3bce9a2c5b7bd0f82389faf15ae028131f29fd44cb602"
+    }
+  ],
+  "preparation_branch": "feature/flink-geography-merged-calcite"
+}
