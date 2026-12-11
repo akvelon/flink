@@ -42,10 +42,12 @@ import org.apache.flink.table.types.logical.BitmapType;
 import org.apache.flink.table.types.logical.BooleanType;
 import org.apache.flink.table.types.logical.CharType;
 import org.apache.flink.table.types.logical.DateType;
+import org.apache.flink.table.types.logical.DayTimeIntervalType;
 import org.apache.flink.table.types.logical.DecimalType;
 import org.apache.flink.table.types.logical.DescriptorType;
 import org.apache.flink.table.types.logical.DoubleType;
 import org.apache.flink.table.types.logical.FloatType;
+import org.apache.flink.table.types.logical.GeographyType;
 import org.apache.flink.table.types.logical.IntType;
 import org.apache.flink.table.types.logical.LegacyTypeInformationType;
 import org.apache.flink.table.types.logical.LocalZonedTimestampType;
@@ -62,9 +64,11 @@ import org.apache.flink.table.types.logical.TimeType;
 import org.apache.flink.table.types.logical.TimestampKind;
 import org.apache.flink.table.types.logical.TimestampType;
 import org.apache.flink.table.types.logical.TinyIntType;
+import org.apache.flink.table.types.logical.UuidType;
 import org.apache.flink.table.types.logical.VarBinaryType;
 import org.apache.flink.table.types.logical.VarCharType;
 import org.apache.flink.table.types.logical.VariantType;
+import org.apache.flink.table.types.logical.utils.LogicalTypeChecks;
 import org.apache.flink.table.typeutils.TimeIndicatorTypeInfo;
 import org.apache.flink.table.utils.TableSchemaUtils;
 import org.apache.flink.util.Preconditions;
@@ -161,6 +165,11 @@ public class FlinkTypeFactory extends JavaTypeFactoryImpl implements ExtendedRel
     }
 
     @Override
+    public RelDataType createGeographyType() {
+        return createTypeWithNullability(createSqlType(SqlTypeName.GEOGRAPHY), true);
+    }
+
+    @Override
     public RelDataType createArrayType(RelDataType elementType, long maxCardinality) {
         // Just validate type, make sure there is a failure in validate phase.
         checkForNullType(elementType);
@@ -254,8 +263,21 @@ public class FlinkTypeFactory extends JavaTypeFactoryImpl implements ExtendedRel
     @Override
     public RelDataType leastRestrictive(List<RelDataType> types) {
         final Optional<RelDataType> resolved = resolveAllIdenticalTypes(types);
-        final RelDataType leastRestrictive =
-                resolved.orElseGet(() -> super.leastRestrictive(types));
+        if (resolved.isPresent()) {
+            return normalizeLeastRestrictive(resolved.get());
+        }
+
+        // Calcite's OTHER family has no assignment rules for Flink's opaque types.
+        if (types.stream()
+                .anyMatch(t -> t instanceof RawRelDataType || t instanceof BitmapRelDataType)) {
+            return null;
+        }
+
+        final RelDataType leastRestrictive = super.leastRestrictive(types);
+        return normalizeLeastRestrictive(leastRestrictive);
+    }
+
+    private RelDataType normalizeLeastRestrictive(RelDataType leastRestrictive) {
         // NULL is reserved for untyped literals only
         if (leastRestrictive == null || leastRestrictive.getSqlTypeName() == SqlTypeName.NULL) {
             return null;
@@ -368,6 +390,12 @@ public class FlinkTypeFactory extends JavaTypeFactoryImpl implements ExtendedRel
                 }
                 break;
             default:
+                // The cache key ignores the timestamp kind, so time attributes would leak or get
+                // lost
+                if (LogicalTypeChecks.hasNested(type, LogicalTypeChecks::isTimeAttribute)) {
+                    relType = newRelDataType(type);
+                    break;
+                }
                 final RelDataType seenType = seenTypes.get(type);
                 if (seenType != null) {
                     relType = seenType;
@@ -489,8 +517,14 @@ public class FlinkTypeFactory extends JavaTypeFactoryImpl implements ExtendedRel
             case VARIANT:
                 return createSqlType(SqlTypeName.VARIANT);
 
+            case UUID:
+                return createSqlType(SqlTypeName.UUID);
+
             case BITMAP:
                 return new BitmapRelDataType((BitmapType) logicalType);
+
+            case GEOGRAPHY:
+                return createSqlType(SqlTypeName.GEOGRAPHY);
 
             default:
                 throw new TableException("Type is not supported: " + logicalType);
@@ -798,7 +832,7 @@ public class FlinkTypeFactory extends JavaTypeFactoryImpl implements ExtendedRel
             case INTERVAL_MINUTE:
             case INTERVAL_MINUTE_SECOND:
             case INTERVAL_SECOND:
-                if (relDataType.getPrecision() > 3) {
+                if (relDataType.getPrecision() > DayTimeIntervalType.MAX_DAY_PRECISION) {
                     throw new TableException(
                             "DAY_INTERVAL_TYPES precision is not supported: "
                                     + relDataType.getPrecision());
@@ -859,6 +893,12 @@ public class FlinkTypeFactory extends JavaTypeFactoryImpl implements ExtendedRel
 
             case VARIANT:
                 return new VariantType();
+
+            case UUID:
+                return new UuidType();
+
+            case GEOGRAPHY:
+                return new GeographyType();
 
             case OTHER:
                 if (relDataType instanceof RawRelDataType) {
