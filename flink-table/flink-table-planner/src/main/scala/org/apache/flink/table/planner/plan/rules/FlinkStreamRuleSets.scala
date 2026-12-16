@@ -52,6 +52,7 @@ object FlinkStreamRuleSets {
    * create new plan nodes.
    */
   val EXPAND_PLAN_RULES: RuleSet = RuleSets.ofList(
+    CorrelateValuesTransposeRule.INSTANCE,
     LogicalCorrelateToJoinFromTemporalTableRule.LOOKUP_JOIN_WITH_FILTER,
     LogicalCorrelateToJoinFromTemporalTableRule.LOOKUP_JOIN_WITHOUT_FILTER,
     LogicalCorrelateToJoinFromTemporalTableRule.WITH_FILTER,
@@ -139,7 +140,8 @@ object FlinkStreamRuleSets {
           // rewrite constant table function scan to correlate
           JoinTableFunctionScanToCorrelateRule.INSTANCE,
           // Wrap arguments for JSON aggregate functions
-          WrapJsonAggFunctionArgumentsRule.INSTANCE,
+          WrapJsonAggFunctionArgumentsRule.AGGREGATE_INSTANCE,
+          WrapJsonAggFunctionArgumentsRule.WINDOW_AGGREGATE_INSTANCE,
           // prune COUNT(*) input to project a constant before aggregation
           PruneCountStarInputRule.INSTANCE
         )
@@ -210,11 +212,15 @@ object FlinkStreamRuleSets {
   val PROJECT_RULES: RuleSet = RuleSets.ofList(
     // push a projection past a filter
     CoreRules.PROJECT_FILTER_TRANSPOSE,
+    // push referenced nested-field leaves below a Filter, narrowing the filter's row type
+    ProjectNestedFieldFilterTransposeRule.INSTANCE,
     // push a projection to the children of a non semi/anti join
     // push all expressions to handle the time indicator correctly
     new FlinkProjectJoinTransposeRule(
       PushProjector.ExprCondition.FALSE,
       RelFactories.LOGICAL_BUILDER),
+    // push referenced nested-field leaves of a Join below it, narrowing the join's row type
+    ProjectNestedFieldJoinTransposeRule.INSTANCE,
     // push a projection to the children of a multi join
     ProjectMultiJoinTransposeRule.INSTANCE,
     // push a projection to the children of a semi/anti Join
@@ -268,7 +274,7 @@ object FlinkStreamRuleSets {
     ProjectWatermarkAssignerTransposeRule.INSTANCE,
 
     // reorder sort and projection
-    CoreRules.SORT_PROJECT_TRANSPOSE,
+    FlinkSortProjectTransposeRule.INSTANCE,
     // remove unnecessary sort rule
     CoreRules.SORT_REMOVE,
 
@@ -390,6 +396,7 @@ object FlinkStreamRuleSets {
     CalcPythonCorrelateTransposeRule.INSTANCE,
     // Rule that splits java calls from python TableFunction
     PythonCorrelateSplitRule.INSTANCE,
+    PythonCorrelateSplitFunctionKindRule.INSTANCE,
     // merge calc after calc transpose
     FlinkCalcMergeRule.INSTANCE,
     // remove output of rank number when it is not used by successor calc
@@ -402,22 +409,38 @@ object FlinkStreamRuleSets {
     PushFilterInCalcIntoTableSourceScanRule.INSTANCE,
     // Rule that rewrites temporal join with extracted primary key
     TemporalJoinRewriteWithUniqueKeyRule.INSTANCE,
+    // Rewrites a join over a SNAPSHOT table function call into a dedicated
+    // FlinkLogicalLateralSnapshotJoin for the LATERAL SNAPSHOT operator.
+    LogicalJoinToLateralSnapshotJoinRule.INSTANCE,
+    // Rejects SNAPSHOT scans that survived the rewrite above, i.e. SNAPSHOT calls used outside a
+    // LATERAL context. Must run after LogicalJoinToLateralSnapshotJoinRule.
+    ForbidSnapshotOutsideLateralRule.INSTANCE,
+    // Extract after calc merging to preserve shared results, but before Python calc normalization.
+    AsyncCorrelateSplitRule.CORRELATE_SPLIT_ASYNC_SCALAR,
+    AsyncCorrelateSplitRule.CORRELATE_SPLIT_ASYNC_TABLE,
+    PythonCorrelateSplitConcurrencyRule.INSTANCE,
     // Avoids accessing a field from the result (condition).
     PythonCalcSplitRule.SPLIT_CONDITION_REX_FIELD,
     // Avoids accessing a field from the result (projection).
     PythonCalcSplitRule.SPLIT_PROJECTION_REX_FIELD,
     // Avoids dealing with a python call in the condition.
     PythonCalcSplitRule.SPLIT_CONDITION,
+    // Deduplicates Python UDF calls shared between condition and projection.
+    PythonCalcSplitRule.CONDITION_PROJECTION_CSE,
     // Avoids dealing with Java calls in the same Calc as python calls.
     PythonCalcSplitRule.SPLIT_PROJECT,
     // Splits calcs which contain both general Python functions and pandas Python functions
     PythonCalcSplitRule.SPLIT_PANDAS_IN_PROJECT,
+    // Splits calcs which contain Python functions with different concurrency values
+    PythonCalcSplitRule.SPLIT_CONCURRENCY_IN_PROJECT,
     // Avoid accessing a field as input to an async call with a single calc.
     PythonCalcSplitRule.EXPAND_PROJECT,
     // Avoid having any condition in a python calc by pushing it first.
     PythonCalcSplitRule.PUSH_CONDITION,
     // Orders the projections so that input references are first, followed by python calls.
     PythonCalcSplitRule.REWRITE_PROJECT,
+    // Deduplicates identical deterministic python calls within the projection.
+    PythonCalcSplitRule.PROJECTION_CSE,
     // Renames the field names of the Flatten calc which is right after a calc representing a
     // Python Map operation to the output names of the map function
     PythonMapRenameRule.INSTANCE,
@@ -426,10 +449,6 @@ object FlinkStreamRuleSets {
     PythonMapMergeRule.INSTANCE,
     // Similar to the python rules above, the goal is to limit complexity of calcs which
     // have async calls so that the implementation can be simplified to handle a single async call.
-    // Split async scalar calls from other types of calls in correlates
-    AsyncCorrelateSplitRule.CORRELATE_SPLIT_ASYNC_SCALAR,
-    // Split async table calls from other types of calls in correlates
-    AsyncCorrelateSplitRule.CORRELATE_SPLIT_ASYNC_TABLE,
     // Avoids accessing a field from an asynchronous result (condition).
     AsyncCalcSplitRule.SPLIT_CONDITION_REX_FIELD,
     // Avoids accessing a field from an asynchronous result (projection).
@@ -449,7 +468,9 @@ object FlinkStreamRuleSets {
     // Avoid async calls which call async calls.
     AsyncCalcSplitRule.NESTED_SPLIT,
     // Avoid having async calls in multiple projections in a single calc.
-    AsyncCalcSplitRule.ONE_PER_CALC_SPLIT
+    AsyncCalcSplitRule.ONE_PER_CALC_SPLIT,
+    // Restores Python calc projection order after async calc splitting.
+    PythonCalcSplitRule.REORDER_PROJECT
   )
 
   /** RuleSet to do physical optimize for stream */
@@ -509,6 +530,7 @@ object FlinkStreamRuleSets {
     StreamPhysicalMultiJoinRule.INSTANCE,
     StreamPhysicalIntervalJoinRule.INSTANCE,
     StreamPhysicalTemporalJoinRule.INSTANCE,
+    StreamPhysicalLateralSnapshotJoinRule.INSTANCE,
     StreamPhysicalLookupJoinRule.SNAPSHOT_ON_TABLESCAN,
     StreamPhysicalLookupJoinRule.SNAPSHOT_ON_CALC_TABLESCAN,
     StreamPhysicalWindowJoinRule.INSTANCE,
