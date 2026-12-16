@@ -50,6 +50,7 @@ import org.apache.flink.table.runtime.operators.rank.{ConstantRankRange, RankTyp
 import org.apache.flink.table.types.AtomicDataType
 import org.apache.flink.table.types.logical._
 import org.apache.flink.table.types.utils.TypeConversions
+import org.apache.flink.types.RowKind
 
 import com.google.common.collect.{ImmutableList, Lists}
 import org.apache.calcite.avatica.util.TimeUnit
@@ -1027,6 +1028,14 @@ class FlinkRelMdHandlerTestBase {
     )
   }
 
+  protected lazy val streamChangelogFilter = {
+    new StreamPhysicalChangelogFilter(
+      cluster,
+      streamPhysicalTraits,
+      studentStreamScan,
+      util.EnumSet.of(RowKind.INSERT, RowKind.UPDATE_AFTER))
+  }
+
   // equivalent SQL is
   // select * from (
   //  select id, name, score, age, height, sex, class,
@@ -1834,6 +1843,7 @@ class FlinkRelMdHandlerTestBase {
     val logicalWindowAgg = new LogicalWindowAggregate(
       ts.getCluster,
       ts.getTraitSet,
+      util.List.of(),
       project,
       ImmutableBitSet.of(0, 1),
       aggCallOfWindowAgg,
@@ -1845,6 +1855,7 @@ class FlinkRelMdHandlerTestBase {
     val flinkLogicalWindowAgg = new FlinkLogicalWindowAggregate(
       ts.getCluster,
       logicalTraits,
+      util.List.of(),
       new FlinkLogicalCalc(ts.getCluster, flinkLogicalTraits, flinkLogicalTs, program),
       ImmutableBitSet.of(0, 1),
       aggCallOfWindowAgg,
@@ -2004,6 +2015,7 @@ class FlinkRelMdHandlerTestBase {
     val logicalWindowAgg = new LogicalWindowAggregate(
       ts.getCluster,
       ts.getTraitSet,
+      util.List.of(),
       project,
       ImmutableBitSet.of(1),
       aggCallOfWindowAgg,
@@ -2015,6 +2027,7 @@ class FlinkRelMdHandlerTestBase {
     val flinkLogicalWindowAgg = new FlinkLogicalWindowAggregate(
       ts.getCluster,
       logicalTraits,
+      util.List.of(),
       new FlinkLogicalCalc(ts.getCluster, flinkLogicalTraits, flinkLogicalTs, program),
       ImmutableBitSet.of(1),
       aggCallOfWindowAgg,
@@ -2187,6 +2200,7 @@ class FlinkRelMdHandlerTestBase {
     val logicalWindowAggWithAuxGroup = new LogicalWindowAggregate(
       ts.getCluster,
       ts.getTraitSet,
+      util.List.of(),
       project,
       ImmutableBitSet.of(0),
       aggCallOfWindowAgg,
@@ -2198,6 +2212,7 @@ class FlinkRelMdHandlerTestBase {
     val flinkLogicalWindowAggWithAuxGroup = new FlinkLogicalWindowAggregate(
       ts.getCluster,
       logicalTraits,
+      util.List.of(),
       new FlinkLogicalCalc(ts.getCluster, flinkLogicalTraits, flinkLogicalTs, program),
       ImmutableBitSet.of(0),
       aggCallOfWindowAgg,

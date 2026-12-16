@@ -16,6 +16,44 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 <Root>
+  <TestCase name="testEquiExistsPushedBelowJoin">
+    <Resource name="sql">
+      <![CDATA[
+SELECT p_brand, ps_suppkey FROM partsupp, part
+WHERE p_partkey = ps_partkey AND p_brand <> 'Brand#45'
+AND EXISTS (
+    SELECT 1 FROM supplier WHERE s_suppkey = ps_suppkey AND s_comment LIKE '%Complaints%')
+]]>
+    </Resource>
+    <Resource name="ast">
+      <![CDATA[
+LogicalProject(p_brand=[$3], ps_suppkey=[$1])
++- LogicalFilter(condition=[AND(=($2, $0), <>($3, _UTF-16LE'Brand#45'), EXISTS({
+LogicalFilter(condition=[AND(=($0, $cor0.ps_suppkey), LIKE($1, _UTF-16LE'%Complaints%'))])
+  LogicalTableScan(table=[[default_catalog, default_database, supplier, source: [TestTableSource(s_suppkey, s_comment)]]])
+}))], variablesSet=[[$cor0]])
+   +- LogicalJoin(condition=[true], joinType=[inner])
+      :- LogicalTableScan(table=[[default_catalog, default_database, partsupp, source: [TestTableSource(ps_partkey, ps_suppkey)]]])
+      +- LogicalTableScan(table=[[default_catalog, default_database, part, source: [TestTableSource(p_partkey, p_brand, p_size)]]])
+]]>
+    </Resource>
+    <Resource name="optimized rel plan">
+      <![CDATA[
+Calc(select=[p_brand, ps_suppkey])
++- Join(joinType=[InnerJoin], where=[=(p_partkey, ps_partkey)], select=[ps_partkey, ps_suppkey, p_partkey, p_brand], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
+   :- Exchange(distribution=[hash[ps_partkey]])
+   :  +- Join(joinType=[LeftSemiJoin], where=[=(s_suppkey, ps_suppkey)], select=[ps_partkey, ps_suppkey], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
+   :     :- Exchange(distribution=[hash[ps_suppkey]])
+   :     :  +- LegacyTableSourceScan(table=[[default_catalog, default_database, partsupp, source: [TestTableSource(ps_partkey, ps_suppkey)]]], fields=[ps_partkey, ps_suppkey])
+   :     +- Exchange(distribution=[hash[s_suppkey]])
+   :        +- Calc(select=[s_suppkey], where=[LIKE(s_comment, '%Complaints%')])
+   :           +- LegacyTableSourceScan(table=[[default_catalog, default_database, supplier, source: [TestTableSource(s_suppkey, s_comment)]]], fields=[s_suppkey, s_comment])
+   +- Exchange(distribution=[hash[p_partkey]])
+      +- Calc(select=[p_partkey, p_brand], where=[<>(p_brand, 'Brand#45')])
+         +- LegacyTableSourceScan(table=[[default_catalog, default_database, part, source: [TestTableSource(p_partkey, p_brand, p_size)]]], fields=[p_partkey, p_brand, p_size])
+]]>
+    </Resource>
+  </TestCase>
   <TestCase name="testExistsAndNotExists">
     <Resource name="sql">
       <![CDATA[SELECT * FROM l WHERE NOT EXISTS (SELECT * FROM r) AND NOT EXISTS (SELECT * FROM t WHERE l.a = t.i AND t.j < 100)]]>
@@ -949,8 +987,8 @@ Join(joinType=[LeftSemiJoin], where=[((b = rk) AND (a <> d))], select=[a, b, c],
 :- Exchange(distribution=[hash[b]])
 :  +- TableSourceScan(table=[[default_catalog, default_database, l]], fields=[a, b, c])
 +- Exchange(distribution=[hash[rk]])
-   +- Calc(select=[w0$o0 AS rk, d])
-      +- OverAggregate(partitionBy=[d], orderBy=[e ASC], window=[ RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], select=[d, e, f, RANK(*) AS w0$o0])
+   +- Calc(select=[rk, d])
+      +- OverAggregate(partitionBy=[d], orderBy=[e ASC], window=[ RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], select=[d, e, f, RANK(*) AS rk])
          +- Exchange(distribution=[hash[d]])
             +- TableSourceScan(table=[[default_catalog, default_database, r]], fields=[d, e, f])
 ]]>
@@ -1485,12 +1523,12 @@ LogicalProject(EXPR$0=[MAX($0) OVER (PARTITION BY $2 ORDER BY $0 NULLS FIRST)], 
     </Resource>
     <Resource name="optimized exec plan">
       <![CDATA[
-Join(joinType=[LeftSemiJoin], where=[((a = $0) AND (b = $1))], select=[a, b, c], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
+Join(joinType=[LeftSemiJoin], where=[((a = EXPR$0) AND (b = EXPR$1))], select=[a, b, c], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
 :- Exchange(distribution=[hash[a, b]])
 :  +- TableSourceScan(table=[[default_catalog, default_database, l]], fields=[a, b, c])
-+- Exchange(distribution=[hash[$0, $1]])
-   +- Calc(select=[w0$o0 AS $0, w0$o1 AS $1])
-      +- OverAggregate(partitionBy=[f], orderBy=[d ASC], window=[ RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], select=[d, e, f, MAX(d) AS w0$o0, MIN(e) AS w0$o1])
++- Exchange(distribution=[hash[EXPR$0, EXPR$1]])
+   +- Calc(select=[EXPR$0, EXPR$1])
+      +- OverAggregate(partitionBy=[f], orderBy=[d ASC], window=[ RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], select=[d, e, f, MAX(d) AS EXPR$0, MIN(e) AS EXPR$1])
          +- Exchange(distribution=[hash[f]])
             +- TableSourceScan(table=[[default_catalog, default_database, r]], fields=[d, e, f])
 ]]>
@@ -2023,6 +2061,45 @@ Join(joinType=[LeftAntiJoin], where=[(a IS NULL OR d IS NULL OR (a = d))], selec
          +- Exchange(distribution=[hash[i]])
             +- Calc(select=[j, i])
                +- TableSourceScan(table=[[default_catalog, default_database, t]], fields=[i, j, k])
+]]>
+    </Resource>
+  </TestCase>
+  <TestCase name="testNonEquiExistsStaysAboveJoin">
+    <Resource name="sql">
+      <![CDATA[
+SELECT p_brand, ps_suppkey FROM partsupp, part
+WHERE p_partkey = ps_partkey AND p_brand <> 'Brand#45'
+AND EXISTS (
+    SELECT 1 FROM supplier WHERE s_suppkey > ps_suppkey AND s_comment LIKE '%Complaints%')
+]]>
+    </Resource>
+    <Resource name="ast">
+      <![CDATA[
+LogicalProject(p_brand=[$3], ps_suppkey=[$1])
++- LogicalFilter(condition=[AND(=($2, $0), <>($3, _UTF-16LE'Brand#45'), EXISTS({
+LogicalFilter(condition=[AND(>($0, $cor0.ps_suppkey), LIKE($1, _UTF-16LE'%Complaints%'))])
+  LogicalTableScan(table=[[default_catalog, default_database, supplier, source: [TestTableSource(s_suppkey, s_comment)]]])
+}))], variablesSet=[[$cor0]])
+   +- LogicalJoin(condition=[true], joinType=[inner])
+      :- LogicalTableScan(table=[[default_catalog, default_database, partsupp, source: [TestTableSource(ps_partkey, ps_suppkey)]]])
+      +- LogicalTableScan(table=[[default_catalog, default_database, part, source: [TestTableSource(p_partkey, p_brand, p_size)]]])
+]]>
+    </Resource>
+    <Resource name="optimized rel plan">
+      <![CDATA[
+Calc(select=[p_brand, ps_suppkey])
++- Join(joinType=[LeftSemiJoin], where=[>(s_suppkey, ps_suppkey)], select=[ps_suppkey, p_brand], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
+   :- Exchange(distribution=[single])
+   :  +- Calc(select=[ps_suppkey, p_brand])
+   :     +- Join(joinType=[InnerJoin], where=[=(p_partkey, ps_partkey)], select=[ps_partkey, ps_suppkey, p_partkey, p_brand], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
+   :        :- Exchange(distribution=[hash[ps_partkey]])
+   :        :  +- LegacyTableSourceScan(table=[[default_catalog, default_database, partsupp, source: [TestTableSource(ps_partkey, ps_suppkey)]]], fields=[ps_partkey, ps_suppkey])
+   :        +- Exchange(distribution=[hash[p_partkey]])
+   :           +- Calc(select=[p_partkey, p_brand], where=[<>(p_brand, 'Brand#45')])
+   :              +- LegacyTableSourceScan(table=[[default_catalog, default_database, part, source: [TestTableSource(p_partkey, p_brand, p_size)]]], fields=[p_partkey, p_brand, p_size])
+   +- Exchange(distribution=[single])
+      +- Calc(select=[s_suppkey], where=[LIKE(s_comment, '%Complaints%')])
+         +- LegacyTableSourceScan(table=[[default_catalog, default_database, supplier, source: [TestTableSource(s_suppkey, s_comment)]]], fields=[s_suppkey, s_comment])
 ]]>
     </Resource>
   </TestCase>
@@ -2656,6 +2733,46 @@ Calc(select=[a, b, c])
    +- Exchange(distribution=[single])
       +- Calc(select=[d])
          +- TableSourceScan(table=[[default_catalog, default_database, r]], fields=[d, e, f])
+]]>
+    </Resource>
+  </TestCase>
+  <TestCase name="testNullAwareNotInStaysAboveJoin">
+    <Resource name="sql">
+      <![CDATA[
+SELECT p_brand, ps_suppkey FROM partsupp, part
+WHERE p_partkey = ps_partkey AND p_brand <> 'Brand#45'
+AND ps_suppkey NOT IN (
+    SELECT s_suppkey FROM supplier WHERE s_comment LIKE '%Complaints%')
+]]>
+    </Resource>
+    <Resource name="ast">
+      <![CDATA[
+LogicalProject(p_brand=[$3], ps_suppkey=[$1])
++- LogicalFilter(condition=[AND(=($2, $0), <>($3, _UTF-16LE'Brand#45'), NOT(IN($1, {
+LogicalProject(s_suppkey=[$0])
+  LogicalFilter(condition=[LIKE($1, _UTF-16LE'%Complaints%')])
+    LogicalTableScan(table=[[default_catalog, default_database, supplier, source: [TestTableSource(s_suppkey, s_comment)]]])
+})))])
+   +- LogicalJoin(condition=[true], joinType=[inner])
+      :- LogicalTableScan(table=[[default_catalog, default_database, partsupp, source: [TestTableSource(ps_partkey, ps_suppkey)]]])
+      +- LogicalTableScan(table=[[default_catalog, default_database, part, source: [TestTableSource(p_partkey, p_brand, p_size)]]])
+]]>
+    </Resource>
+    <Resource name="optimized rel plan">
+      <![CDATA[
+Calc(select=[p_brand, ps_suppkey])
++- Join(joinType=[LeftAntiJoin], where=[OR(IS NULL(ps_suppkey), IS NULL(s_suppkey), =(ps_suppkey, s_suppkey))], select=[ps_suppkey, p_brand], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
+   :- Exchange(distribution=[single])
+   :  +- Calc(select=[ps_suppkey, p_brand])
+   :     +- Join(joinType=[InnerJoin], where=[=(p_partkey, ps_partkey)], select=[ps_partkey, ps_suppkey, p_partkey, p_brand], leftInputSpec=[NoUniqueKey], rightInputSpec=[NoUniqueKey])
+   :        :- Exchange(distribution=[hash[ps_partkey]])
+   :        :  +- LegacyTableSourceScan(table=[[default_catalog, default_database, partsupp, source: [TestTableSource(ps_partkey, ps_suppkey)]]], fields=[ps_partkey, ps_suppkey])
+   :        +- Exchange(distribution=[hash[p_partkey]])
+   :           +- Calc(select=[p_partkey, p_brand], where=[<>(p_brand, 'Brand#45')])
+   :              +- LegacyTableSourceScan(table=[[default_catalog, default_database, part, source: [TestTableSource(p_partkey, p_brand, p_size)]]], fields=[p_partkey, p_brand, p_size])
+   +- Exchange(distribution=[single])
+      +- Calc(select=[s_suppkey], where=[LIKE(s_comment, '%Complaints%')])
+         +- LegacyTableSourceScan(table=[[default_catalog, default_database, supplier, source: [TestTableSource(s_suppkey, s_comment)]]], fields=[s_suppkey, s_comment])
 ]]>
     </Resource>
   </TestCase>
